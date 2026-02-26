@@ -31,35 +31,33 @@ const ChatInterface = () => {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
-  const scrollToBottom = () =>
+  /* Scroll */
+  useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
 
-  useEffect(scrollToBottom, [messages]);
+  /* Save chat */
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
   }, [messages]);
 
-
+  /* Speech Recognition */
   useEffect(() => {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    if (!SpeechRecognition) {
-      console.warn("Speech Recognition not supported");
-      return;
-    }
+    if (!SpeechRecognition) return;
 
     const recognition = new SpeechRecognition();
 
     recognition.lang = "en-IN";
     recognition.continuous = false;
-    recognition.interimResults = false;
 
     recognition.onstart = () => setIsListening(true);
     recognition.onend = () => setIsListening(false);
 
-    recognition.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
+    recognition.onresult = (e) => {
+      const transcript = e.results[0][0].transcript;
       setInput(transcript);
       inputRef.current?.focus();
     };
@@ -71,18 +69,7 @@ const ChatInterface = () => {
     recognitionRef.current?.start();
   };
 
-  const speak = (text) => {
-    if (!window.speechSynthesis) return;
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "en-IN";
-    utterance.rate = 1;
-    utterance.pitch = 1;
-
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
-  };
-
+  /* SEND MESSAGE */
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
 
@@ -113,44 +100,37 @@ const ChatInterface = () => {
       };
 
       setMessages(prev => [...prev, assistantMessage]);
-      speak(assistantMessage.content);
 
     } catch (err) {
       setError(
         err.response?.data?.error ||
-        'Failed to get response. Please try again.'
+        'Failed to get response.'
       );
     } finally {
       setIsLoading(false);
     }
   };
+
   const handleKeyPress = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
     }
   };
+
   const clearChat = () => {
     localStorage.removeItem(STORAGE_KEY);
     setMessages(getInitialMessages());
   };
-
-  const suggestedQuestions = [
-    "Tell me about yourself",
-    "How to learn JavaScript?",
-    "FastAPI vs Spring Boot?",
-    "Your YouTube channels",
-  ];
 
   return (
     <div className="flex-1 flex flex-col h-full bg-slate-50/50 overflow-hidden">
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-
         <AnimatePresence>
-          {messages.map((msg, index) => (
-            <MessageBubble key={index} message={msg} />
+          {messages.map((msg, i) => (
+            <MessageBubble key={i} message={msg} />
           ))}
         </AnimatePresence>
 
@@ -169,23 +149,6 @@ const ChatInterface = () => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Suggestions */}
-      {messages.length === 1 && !isLoading && (
-        <div className="px-4 pb-2">
-          <div className="flex flex-wrap gap-2">
-            {suggestedQuestions.map((q, i) => (
-              <button
-                key={i}
-                onClick={() => setInput(q)}
-                className="text-xs bg-white border px-3 py-1.5 rounded-full"
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Input */}
       <div className="border-t bg-white p-4">
         <div className="flex items-end space-x-2">
@@ -197,13 +160,12 @@ const ChatInterface = () => {
             onKeyDown={handleKeyPress}
             placeholder="Type or speak..."
             className="flex-1 border rounded-lg px-4 py-3 resize-none"
-            rows="1"
           />
 
-          {/* 🎤 MIC BUTTON */}
+          {/* MIC */}
           <button
             onClick={startListening}
-            className={`p-3 rounded-lg transition ${
+            className={`p-3 rounded-lg ${
               isListening
                 ? "bg-red-100 text-red-500 animate-pulse"
                 : "text-gray-500 hover:bg-gray-100"
@@ -223,10 +185,7 @@ const ChatInterface = () => {
         </div>
 
         <div className="flex justify-center mt-2">
-          <button
-            onClick={clearChat}
-            className="text-xs text-red-500"
-          >
+          <button onClick={clearChat} className="text-xs text-red-500">
             Clear Chat
           </button>
         </div>
