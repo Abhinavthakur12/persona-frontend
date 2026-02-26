@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gradient-to-br from-slate-50 to-slate-100 text-slate-800 antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+@layer components {
+  .chat-container {
+    @apply max-w-4xl mx-auto h-screen flex flex-col;
+  }
+  
+  .message-bubble-user {
+    @apply bg-gradient-to-r from-chai to-chai/90 text-white rounded-2xl rounded-tr-none px-4 py-3 shadow-md;
+  }
+  
+  .message-bubble-assistant {
+    @apply bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 shadow-sm;
+  }
+  
+  .input-focus-ring {
+    @apply focus:ring-2 focus:ring-chai/20 focus:border-chai focus:outline-none;
+  }
+  
+  /* Scrollbar styling */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-track {
+    @apply bg-slate-100;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply bg-slate-300 rounded-full hover:bg-slate-400;
+  }
+}
+
+/* Loading animation */
+.typing-dot {
+  @apply w-2 h-2 bg-chai rounded-full;
+  animation: typing 1.5s infinite;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
