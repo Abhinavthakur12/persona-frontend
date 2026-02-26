@@ -99,7 +99,7 @@ const ChatInterface = () => {
 
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL}/api/chat`,
+        `https://persona-imi4.onrender.com/api/chat`,
         {
           message: userMessage.content,
           chatHistory: messages.map(({ role, content }) => ({ role, content })),
